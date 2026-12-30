@@ -8,3 +8,9 @@
 *.suo
 /my-books-tests/bin/Debug/netcoreapp3.1
 /my-books-tests/obj
+
+.vs/
+**/bin/
+**/obj/
+**/Logs/
+changes.txt
