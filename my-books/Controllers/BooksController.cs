@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using my_books.Data.Services;
@@ -16,6 +17,7 @@ namespace my_books.Controllers
     public class BooksController : ControllerBase
     {
         public BooksService _booksService;
+
         public BooksController(BooksService booksService)
         {
             _booksService = booksService;
@@ -29,6 +31,19 @@ namespace my_books.Controllers
             return Ok(allBooks);
         }
 
+        // Filter books by minimum rating
+        [HttpGet("filter-by-rating")]
+        public IActionResult GetBooksByRating(double minRate)
+        {
+            if (minRate < 0 || minRate > 5)
+            {
+                return BadRequest("Rating must be between 0 and 5.");
+            }
+
+            var books = _booksService.GetBooksByRating(minRate);
+            return Ok(books);
+        }
+
         [Authorize(Roles = UserRoles.Admin)]
         [HttpGet("get-book-by-id/{id}")]
         public IActionResult GetBookById(int id)
@@ -38,14 +53,14 @@ namespace my_books.Controllers
         }
 
         [HttpPost("add-book-with-authors")]
-        public IActionResult AddBook([FromBody]BookVM book)
+        public IActionResult AddBook([FromBody] BookVM book)
         {
             _booksService.AddBookWithAuthors(book);
             return Ok();
         }
 
         [HttpPut("update-book-by-id/{id}")]
-        public IActionResult UpdateBookById(int id, [FromBody]BookVM book)
+        public IActionResult UpdateBookById(int id, [FromBody] BookVM book)
         {
             var updatedBook = _booksService.UpdateBookById(id, book);
             return Ok(updatedBook);
